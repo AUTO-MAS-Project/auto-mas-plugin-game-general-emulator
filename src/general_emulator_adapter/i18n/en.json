@@ -7,5 +7,12 @@
   "plugins.general_emulator_adapter.device.config.info.adb_address.label": "ADB address",
   "plugins.general_emulator_adapter.device.config.info.adb_address.tip": "Enter an ADB address or a device serial number.",
   "plugins.general_emulator_adapter.device.config.info.arguments.label": "Launch arguments",
-  "plugins.general_emulator_adapter.device.config.info.arguments.tip": "Enter one argument per line. Spaces within a line are preserved."
+  "plugins.general_emulator_adapter.device.config.info.arguments.tip": "Enter one argument per line. Spaces within a line are preserved.",
+  "plugins.general_emulator_adapter.game.config.creation.name.tip": "Name of the new instance",
+  "plugins.general_emulator_adapter.game.config.info.name.tip": "Game name shown in MAS",
+  "plugins.general_emulator_adapter.game.config.info.concurrent_execution.tip": "Allow tasks for this game to run concurrently",
+  "plugins.general_emulator_adapter.game.config.info.path.tip": "Leave blank to connect only to devices that are already running",
+  "plugins.general_emulator_adapter.game.config.info.adb_path.tip": "Leave blank to use the system adb executable",
+  "plugins.general_emulator_adapter.game.config.info.max_wait_time.tip": "Maximum time in seconds to wait for an emulator operation",
+  "plugins.general_emulator_adapter.game.config.info.max_wait_time.unit": "s"
 }

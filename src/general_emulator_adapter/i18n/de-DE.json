@@ -7,5 +7,12 @@
   "plugins.general_emulator_adapter.device.config.info.adb_address.label": "ADB-Adresse",
   "plugins.general_emulator_adapter.device.config.info.adb_address.tip": "Geben Sie die ADB-Adresse oder die Seriennummer des Geräts ein.",
   "plugins.general_emulator_adapter.device.config.info.arguments.label": "Startargumente",
-  "plugins.general_emulator_adapter.device.config.info.arguments.tip": "Geben Sie ein Argument pro Zeile ein. Leerzeichen innerhalb einer Zeile bleiben erhalten."
+  "plugins.general_emulator_adapter.device.config.info.arguments.tip": "Geben Sie ein Argument pro Zeile ein. Leerzeichen innerhalb einer Zeile bleiben erhalten.",
+  "plugins.general_emulator_adapter.game.config.creation.name.tip": "Name der neuen Instanz",
+  "plugins.general_emulator_adapter.game.config.info.name.tip": "In MAS angezeigter Spielname",
+  "plugins.general_emulator_adapter.game.config.info.concurrent_execution.tip": "Gleichzeitige Ausführung von Aufgaben für dieses Spiel erlauben",
+  "plugins.general_emulator_adapter.game.config.info.path.tip": "Leer lassen, um nur bereits laufende Geräte zu verbinden",
+  "plugins.general_emulator_adapter.game.config.info.adb_path.tip": "Leer lassen, um das adb-Programm des Systems zu verwenden",
+  "plugins.general_emulator_adapter.game.config.info.max_wait_time.tip": "Maximale Wartezeit für eine Emulatoraktion in Sekunden",
+  "plugins.general_emulator_adapter.game.config.info.max_wait_time.unit": "s"
 }
