@@ -7,5 +7,12 @@
   "plugins.general_emulator_adapter.device.config.info.adb_address.label": "ADB アドレス",
   "plugins.general_emulator_adapter.device.config.info.adb_address.tip": "ADB アドレスまたはデバイスのシリアル番号を入力してください。",
   "plugins.general_emulator_adapter.device.config.info.arguments.label": "起動引数",
-  "plugins.general_emulator_adapter.device.config.info.arguments.tip": "1 行につき 1 つの引数を入力してください。行内の空白は保持されます。"
+  "plugins.general_emulator_adapter.device.config.info.arguments.tip": "1 行につき 1 つの引数を入力してください。行内の空白は保持されます。",
+  "plugins.general_emulator_adapter.game.config.creation.name.tip": "新しいインスタンスの名前",
+  "plugins.general_emulator_adapter.game.config.info.name.tip": "MAS で表示するゲーム名",
+  "plugins.general_emulator_adapter.game.config.info.concurrent_execution.tip": "このゲームのタスクの同時実行を許可する",
+  "plugins.general_emulator_adapter.game.config.info.path.tip": "空欄にすると起動済みのデバイスにのみ接続します",
+  "plugins.general_emulator_adapter.game.config.info.adb_path.tip": "空欄にするとシステムの adb を使用します",
+  "plugins.general_emulator_adapter.game.config.info.max_wait_time.tip": "エミュレーターの操作完了を待つ最大時間（秒）",
+  "plugins.general_emulator_adapter.game.config.info.max_wait_time.unit": "秒"
 }

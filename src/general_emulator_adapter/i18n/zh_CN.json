@@ -7,5 +7,12 @@
   "plugins.general_emulator_adapter.device.config.info.adb_address.label": "ADB 地址",
   "plugins.general_emulator_adapter.device.config.info.adb_address.tip": "填写 ADB 地址或设备序列号。",
   "plugins.general_emulator_adapter.device.config.info.arguments.label": "启动参数",
-  "plugins.general_emulator_adapter.device.config.info.arguments.tip": "每行填写一个参数，行内空格会保留。"
+  "plugins.general_emulator_adapter.device.config.info.arguments.tip": "每行填写一个参数，行内空格会保留。",
+  "plugins.general_emulator_adapter.game.config.creation.name.tip": "新实例的名称",
+  "plugins.general_emulator_adapter.game.config.info.name.tip": "在 MAS 中显示的游戏名称",
+  "plugins.general_emulator_adapter.game.config.info.concurrent_execution.tip": "是否允许该游戏的任务并发执行",
+  "plugins.general_emulator_adapter.game.config.info.path.tip": "留空则只连接已运行的设备",
+  "plugins.general_emulator_adapter.game.config.info.adb_path.tip": "留空则使用系统中的 adb",
+  "plugins.general_emulator_adapter.game.config.info.max_wait_time.tip": "等待模拟器操作完成的最长时间（秒）",
+  "plugins.general_emulator_adapter.game.config.info.max_wait_time.unit": "秒"
 }

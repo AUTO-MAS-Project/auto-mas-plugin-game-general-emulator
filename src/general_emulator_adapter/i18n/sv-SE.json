@@ -7,5 +7,12 @@
   "plugins.general_emulator_adapter.device.config.info.adb_address.label": "ADB-adress",
   "plugins.general_emulator_adapter.device.config.info.adb_address.tip": "Ange en ADB-adress eller enhetens serienummer.",
   "plugins.general_emulator_adapter.device.config.info.arguments.label": "Startargument",
-  "plugins.general_emulator_adapter.device.config.info.arguments.tip": "Ange ett argument per rad. Mellanslag inom en rad behålls."
+  "plugins.general_emulator_adapter.device.config.info.arguments.tip": "Ange ett argument per rad. Mellanslag inom en rad behålls.",
+  "plugins.general_emulator_adapter.game.config.creation.name.tip": "Namn på den nya instansen",
+  "plugins.general_emulator_adapter.game.config.info.name.tip": "Spelets namn i MAS",
+  "plugins.general_emulator_adapter.game.config.info.concurrent_execution.tip": "Tillåt att uppgifter för det här spelet körs samtidigt",
+  "plugins.general_emulator_adapter.game.config.info.path.tip": "Lämna tomt för att bara ansluta till enheter som redan körs",
+  "plugins.general_emulator_adapter.game.config.info.adb_path.tip": "Lämna tomt för att använda systemets adb",
+  "plugins.general_emulator_adapter.game.config.info.max_wait_time.tip": "Längsta väntetid för en emulatoråtgärd i sekunder",
+  "plugins.general_emulator_adapter.game.config.info.max_wait_time.unit": "s"
 }
