@@ -1,3 +1,4 @@
+import asyncio
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -155,3 +156,138 @@ class DeviceActionsTest(unittest.IsolatedAsyncioTestCase):
         await self.control.restore_resources()
         self.assertEqual(display, {"size": "1600x900", "density": ""})
         self.assertFalse(self.device.session.backup)
+
+    async def _prepare_display_close(self, *, fail_restore=False, restore_started=None):
+        await self.make_device(address="emulator-49199")
+        state = {"online": True, "size": "1600x900", "density": ""}
+        calls = []
+
+        async def run(_program, _target, _serial, *args, **_):
+            calls.append(args)
+            if args == ("get-state",):
+                return ProcessResult(
+                    "device" if state["online"] else "offline",
+                    "",
+                    0 if state["online"] else 1,
+                )
+            if not state["online"]:
+                return ProcessResult("", "device offline", 1)
+            if args == ("emu", "help"):
+                return ProcessResult("kill  stop emulator", "", 0)
+            if args == ("emu", "kill"):
+                state["online"] = False
+                return ProcessResult("", "", 0)
+            self.assertEqual(args[:2], ("shell", "wm"))
+            key = args[2]
+            if len(args) == 3:
+                value = state[key]
+                return ProcessResult(f"Override {key}: {value}" if value else "", "", 0)
+            value = args[3]
+            if restore_started is not None and value == "1600x900":
+                restore_started.set()
+                await asyncio.Event().wait()
+            if fail_restore and value == "1600x900":
+                return ProcessResult("", "failed restoring display", 1)
+            state[key] = "" if value == "reset" else value
+            return ProcessResult("", "", 0)
+
+        self.adb.side_effect = run
+        ticket = await self.game.lock_s(cascade=False)
+        self.addAsyncCleanup(self.game.unlock, ticket)
+        expect = EmulatorExpect(1280, 720, dpi=240)
+        # The public host exercises the real subscription; this unit isolates the
+        # close ordering using the same ticket/expect and already-captured backup.
+        self.control._subs[self.uid] = Mock(ticket=ticket, expect=expect)
+        adb = Adb(self.device, None)
+        self.control._resources[self.uid] = (adb, Mock())
+        await adb.apply_display(expect)
+        self.assertEqual(state["size"], "1280x720")
+        return state, calls, ticket
+
+    async def test_console_close_restores_display_before_shutdown(self):
+        state, calls, ticket = await self._prepare_display_close()
+        await self.control.close(self.uid, ticket=ticket)
+        self.assertFalse(state["online"])
+        self.assertEqual(state["size"], "1600x900")
+        self.assertEqual(state["density"], "")
+        self.assertFalse(self.device.session.backup)
+        self.assertLess(
+            calls.index(("shell", "wm", "density", "reset")),
+            calls.index(("emu", "kill")),
+        )
+        # Reopening during the same lease re-applies the expectation and saves
+        # the actual baseline again, not the temporary display setting.
+        state["online"] = True
+        await self.control.open(self.uid, ticket=ticket)
+        self.assertEqual((state["size"], state["density"]), ("1280x720", "240"))
+        self.assertEqual(
+            self.device.session.backup, {"size": "1600x900", "density": ""}
+        )
+        await self.control.close(self.uid, ticket=ticket)
+        self.assertEqual((state["size"], state["density"]), ("1600x900", ""))
+
+    async def test_owned_process_close_restores_before_kill(self):
+        state, calls, ticket = await self._prepare_display_close()
+        manager = Mock(is_running=AsyncMock(return_value=True))
+
+        async def kill():
+            self.assertEqual((state["size"], state["density"]), ("1600x900", ""))
+            self.assertFalse(self.device.session.backup)
+            state["online"] = False
+
+        manager.kill = AsyncMock(side_effect=kill)
+        self.control._launched[self.uid] = manager
+        await self.control.close(self.uid, ticket=ticket)
+        manager.kill.assert_awaited_once()
+        self.assertNotIn(("emu", "kill"), calls)
+
+    async def test_failed_restore_preserves_backup_and_still_closes(self):
+        state, calls, ticket = await self._prepare_display_close(fail_restore=True)
+        await self.control.close(self.uid, ticket=ticket)
+        self.assertFalse(state["online"])
+        self.assertEqual(
+            self.device.session.backup, {"size": "1600x900", "density": ""}
+        )
+        self.assertLess(
+            calls.index(("shell", "wm", "size", "1600x900")),
+            calls.index(("emu", "kill")),
+        )
+
+    async def test_trigger_close_does_not_restore_another_lease(self):
+        state, calls, _ticket = await self._prepare_display_close()
+        await self.control.close(self.uid, ticket=TRIGGER_TICKET)
+        self.assertFalse(state["online"])
+        self.assertEqual(state["size"], "1280x720")
+        self.assertEqual(
+            self.device.session.backup, {"size": "1600x900", "density": ""}
+        )
+        self.assertNotIn(("shell", "wm", "size", "1600x900"), calls)
+
+    async def test_slow_restore_cannot_consume_close_budget(self):
+        observed = asyncio.Event()
+        state, calls, ticket = await self._prepare_display_close(
+            restore_started=observed
+        )
+        await self.control.close(self.uid, ticket=ticket)
+        self.assertTrue(observed.is_set())
+        self.assertFalse(state["online"])
+        self.assertEqual(
+            self.device.session.backup, {"size": "1600x900", "density": ""}
+        )
+        self.assertIn(("emu", "kill"), calls)
+
+    async def test_cancelled_close_does_not_continue_to_kill(self):
+        observed = asyncio.Event()
+        state, calls, ticket = await self._prepare_display_close(
+            restore_started=observed
+        )
+        task = asyncio.create_task(self.control.close(self.uid, ticket=ticket))
+        await asyncio.wait_for(observed.wait(), timeout=1)
+        task.cancel()
+        with self.assertRaises(asyncio.CancelledError):
+            await task
+        self.assertTrue(state["online"])
+        self.assertEqual(
+            self.device.session.backup, {"size": "1600x900", "density": ""}
+        )
+        self.assertNotIn(("emu", "kill"), calls)

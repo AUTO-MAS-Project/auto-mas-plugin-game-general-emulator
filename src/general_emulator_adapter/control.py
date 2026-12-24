@@ -16,7 +16,7 @@ from auto_mas_core import (
 from auto_mas_core.devices import DeviceInfo, DeviceRef
 from auto_mas_core.utils import IS_WINDOWS, ProcessManager, get_logger
 
-from .adb import Adb
+from .adb import CLOSE_ADB_PREPARATION_TIMEOUT, Adb
 from .config import GeneralDevice, GeneralGame
 from .process import LaunchAudio, find_window_process, has_window, maximize_window
 
@@ -137,12 +137,28 @@ class Control(EmulatorControl[GeneralGame, GeneralDevice]):
                 await adb.launch_app(package)
             await self._refresh()
 
+    async def _restore_before_close(self, device_uid: UUID, ticket: LockTicket) -> None:
+        # 只恢复本次订阅在仍在线时保存的显示设置；关机后 ADB 已不能写入。
+        sub = self._subs.get(device_uid)
+        resource = self._resources.get(device_uid)
+        if sub is None or sub.ticket != ticket or resource is None:
+            return
+        try:
+            # 复用关闭能力探测的短预算，为真正关机和状态检查留出时间。
+            async with asyncio.timeout(CLOSE_ADB_PREPARATION_TIMEOUT):
+                await resource[0].restore_display()
+        except TimeoutError:
+            logger.warning("关闭前恢复显示设置超时，保留原备份并继续关闭")
+        except Exception as error:  # noqa: BLE001 - 恢复失败不阻止关机，原备份仍保留
+            logger.warning(f"关闭前恢复显示设置失败，保留原备份并继续关闭：{error}")
+
     async def close(self, device_uid: UUID, *, ticket: LockTicket) -> None:
         self.check_subscription(device_uid, ticket)
         async with self.operation_scope(self._operation):
             await self._restore_audio(device_uid)
             manager = self._launched.get(device_uid)
             if manager is not None and await manager.is_running():
+                await self._restore_before_close(device_uid, ticket)
                 await manager.kill()
             else:
                 adb = self._adb(device_uid)
@@ -150,6 +166,7 @@ class Control(EmulatorControl[GeneralGame, GeneralDevice]):
                     raise RuntimeError(
                         "未持有此实例的启动进程，设备也未提供模拟器关闭入口"
                     )
+                await self._restore_before_close(device_uid, ticket)
                 await adb.run("emu", "kill")
             self._launched.pop(device_uid, None)
             await self._refresh()
