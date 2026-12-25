@@ -1,10 +1,10 @@
 [build-system]
-requires = ["setuptools>=77", "wheel"]
+requires = ["setuptools>=77.0.3", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "auto-mas-general-emulator-adapter"
-version = "1.0.0b4"
+version = "2.0.1"
 description = "General emulator adapter"
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.12,<3.13"
@@ -12,7 +12,7 @@ license = "AGPL-3.0-or-later"
 license-files = ["LICENSE", "licenses/icon-notices.txt"]
 authors = [{ name = "AUTO-MAS Team" }]
 keywords = ["auto-mas-plugin", "auto-mas-id:general_emulator_adapter"]
-dependencies = ["auto-mas-core==5.10.0b2.dev6"]
+dependencies = ["auto-mas-core==5.10.0b2"]
 
 [project.urls]
 Changelog = "https://github.com/AUTO-MAS-Project/auto-mas-plugin-game-general-emulator/blob/master/CHANGELOG.md"

@@ -59,7 +59,7 @@ jobs:
       expected_wheels: 1
       report_per_host: true
       host_sha: ${{ matrix.host.sha }}
-      enforcement: enforce-new
+      enforcement: enforce-strict
       # 演练与发布都严格检查发行包，宿主版本由插件依赖决定。
       release_mode: true
 
@@ -134,7 +134,7 @@ jobs:
               if (
                   report["host_commit"] != host
                   or report["host_core_version"] != os.environ["SDK_VERSION"]
-                  or report["enforcement_mode"] != "enforce-new"
+                  or report["enforcement_mode"] != "enforce-strict"
                   or report["blocked"] is not False
                   or report["tool_error"] is not False
                   or report["stage_status"]["install"] != "PASS"
