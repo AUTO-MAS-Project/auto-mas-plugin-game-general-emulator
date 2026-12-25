@@ -66,6 +66,7 @@ jobs:
         run: |
           uv build --out-dir dist
           uvx twine@7.0.0 check --strict dist/*
+          uv run --no-project --with packaging==25.0 python .github/scripts/check_licenses.py . dist licenses/icon-notices.txt
 
       - name: 核对发行包身份与发布标签
         id: metadata
