@@ -16,6 +16,8 @@ from auto_mas_core.utils import ProcessResult, ProcessRunner, file_lock
 
 from .config import GeneralDevice
 
+CLOSE_ADB_PREPARATION_TIMEOUT = 3
+
 
 class Adb:
     def __init__(self, device: GeneralDevice, program: Path | None):
@@ -77,7 +79,9 @@ class Adb:
         if not re.fullmatch(r"emulator-[0-9]+", self.address):
             return False
         try:
-            result = await self.run("emu", "help", timeout=3, check=False)
+            result = await self.run(
+                "emu", "help", timeout=CLOSE_ADB_PREPARATION_TIMEOUT, check=False
+            )
         except TimeoutError:
             return False
         return result.returncode == 0 and bool(re.search(r"\bkill\b", result.stdout))
