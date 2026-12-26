@@ -1,9 +1,11 @@
+import asyncio
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import AsyncMock, Mock, patch
 
 from auto_mas_core import TRIGGER_TICKET, ConfigCollection, EmulatorExpect
+from auto_mas_core.host.config_errors import ReportableError
 from auto_mas_core.utils import ProcessResult
 
 from general_emulator_adapter.adb import Adb
@@ -53,6 +55,37 @@ class DeviceActionsTest(unittest.IsolatedAsyncioTestCase):
         self.adb.return_value = ProcessResult("offline", "", 1)
         await self.control.refresh()
         self.assertFalse(self.actions()["open"])
+
+    async def test_ensure_online_reports_adb_timeout(self):
+        await self.make_device()
+        self.adb.return_value = ProcessResult("offline", "", 1)
+        adb = Adb(self.device, None)
+        wait_time = self.game.info.max_wait_time
+        for address, detail in (
+            (adb.address, f"{wait_time} 秒，127.0.0.1:16384"),
+            ("   ", f"{wait_time} 秒"),
+        ):
+            with self.subTest(address=address):
+                adb.address = address
+                with (
+                    patch("asyncio.timeout", return_value=asyncio.timeout(0)),
+                    self.assertRaises(ReportableError) as caught,
+                ):
+                    await self.control._ensure_online(adb)
+                self.assertIsInstance(caught.exception.__cause__, TimeoutError)
+                self.assertEqual(
+                    str(caught.exception),
+                    f"等待模拟器 ADB 在线超时（{detail}），请检查模拟器是否已启动以及 ADB 地址是否正确",
+                )
+
+        # 单次 ADB 命令内部超时（未达到整体 max_wait_time）不得被误报为整体等待超时。
+        with (
+            patch.object(
+                adb, "status", side_effect=TimeoutError("adb get-state timeout")
+            ),
+            self.assertRaisesRegex(TimeoutError, "adb get-state timeout"),
+        ):
+            await self.control._ensure_online(adb)
 
     async def test_external_window_does_not_grant_process_ownership(self):
         path = self.emulator_path()

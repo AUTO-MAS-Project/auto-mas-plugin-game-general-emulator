@@ -14,6 +14,7 @@ from auto_mas_core import (
     LockTicket,
 )
 from auto_mas_core.devices import DeviceInfo, DeviceRef
+from auto_mas_core.host.config_errors import ReportableError
 from auto_mas_core.utils import IS_WINDOWS, ProcessManager, get_logger
 
 from .adb import Adb
@@ -111,9 +112,20 @@ class Control(EmulatorControl[GeneralGame, GeneralDevice]):
                 path, *adb.device.info.arguments, breakaway=True
             )
             self._launched[uid] = launched
-        async with asyncio.timeout(self.config.info.max_wait_time):
-            while await adb.status() != DeviceStatus.ONLINE:
-                await asyncio.sleep(1)
+        wait_time = self.config.info.max_wait_time
+        deadline = asyncio.timeout(wait_time)
+        try:
+            async with deadline:
+                while await adb.status() != DeviceStatus.ONLINE:
+                    await asyncio.sleep(1)
+        except TimeoutError as error:
+            if not deadline.expired():
+                raise
+            address = adb.address.strip()
+            detail = f"{wait_time} 秒" + (f"，{address}" if address else "")
+            raise ReportableError(
+                f"等待模拟器 ADB 在线超时（{detail}），请检查模拟器是否已启动以及 ADB 地址是否正确"
+            ) from error
         if launched is None or not IS_WINDOWS or self.background_tasks is None:
             return
         await self._restore_audio(uid)
