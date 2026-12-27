@@ -37,6 +37,8 @@
 
 添加设备连接并填写 ADB 地址。可选启动程序及参数；不填写时直接连接已运行的模拟器或原生 Android 设备。
 
+默认保留设备原有的分辨率和 DPI。如需按任务要求临时调整，请在对应设备的「连接设置」中开启「自动调整分辨率和 DPI」。托管结束后会尝试恢复原设置。
+
 ## 安装与发布
 
 发行包为 `auto-mas-general-emulator-adapter`，插件 ID 为 `general_emulator_adapter`。

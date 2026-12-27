@@ -8,6 +8,7 @@
   "plugins.general_emulator_adapter.device.config.info.adb_address.tip": "填写 ADB 地址或设备序列号。",
   "plugins.general_emulator_adapter.device.config.info.arguments.label": "启动参数",
   "plugins.general_emulator_adapter.device.config.info.arguments.tip": "每行填写一个参数，行内空格会保留。",
+  "plugins.general_emulator_adapter.device.config.info.auto_adjust_display.label": "自动调整分辨率和 DPI",
   "plugins.general_emulator_adapter.game.config.creation.name.tip": "新实例的名称",
   "plugins.general_emulator_adapter.game.config.info.name.tip": "在 MAS 中显示的游戏名称",
   "plugins.general_emulator_adapter.game.config.info.concurrent_execution.tip": "是否允许该游戏的任务并发执行",

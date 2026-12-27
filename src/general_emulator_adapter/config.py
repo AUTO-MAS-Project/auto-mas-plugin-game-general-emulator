@@ -30,6 +30,9 @@ class GeneralDevice(EmulatorDeviceEntry):
         arguments: Annotated[list[str], ui(span=24)] = Field(
             default_factory=list, description="启动参数"
         )
+        auto_adjust_display: Annotated[bool, ui(span=24)] = Field(
+            default=False, description="自动调整分辨率和 DPI"
+        )
 
     class Session(ConfigGroup):
         backup: dict = Field(default_factory=dict, description="任务临时调整前的原值")
