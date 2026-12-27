@@ -3,9 +3,11 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import AsyncMock, Mock, patch
+from uuid import uuid4
 
-from auto_mas_core import TRIGGER_TICKET, ConfigCollection, EmulatorExpect
+from auto_mas_core import TRIGGER_TICKET, Config, ConfigCollection, EmulatorExpect
 from auto_mas_core.host.config_errors import ReportableError
+from auto_mas_core.host.core import GameManager
 from auto_mas_core.utils import ProcessResult
 
 from general_emulator_adapter.adb import Adb
@@ -156,6 +158,71 @@ class DeviceActionsTest(unittest.IsolatedAsyncioTestCase):
         await self.control.refresh()
         self.assertFalse(self.actions()["close"])
         self.assertTrue(self.actions()["install_app"])
+
+    async def run_display_task(self, *, auto_adjust=None):
+        self.adb.reset_mock()
+        with patch.object(Config, "GameConfig", self.games):
+            if auto_adjust is not None:
+                await GameManager.update_device(
+                    self.game.uid,
+                    self.uid,
+                    {"info": {"auto_adjust_display": auto_adjust}},
+                )
+            control, ticket = await GameManager.subscribe(
+                self.game.uid, subscriber_id=uuid4()
+            )
+            try:
+                await control.subscribe_device(
+                    ticket, self.uid, "test", EmulatorExpect(1280, 720, dpi=240)
+                )
+                await control.open(self.uid, "com.example.game", ticket=ticket)
+            finally:
+                await GameManager.unsubscribe(ticket)
+        commands = [
+            call.args[4:]
+            for call in self.adb.await_args_list
+            if call.args[3] == "shell"
+        ]
+        self.assertIn("monkey", [args[0] for args in commands])
+        return commands
+
+    async def test_display_adjustment_requires_device_opt_in(self):
+        await self.make_device(address="test-serial")
+        commands = await self.run_display_task()
+        self.assertNotIn("wm", [args[0] for args in commands])
+        self.assertFalse(self.device.session.backup)
+
+        commands = await self.run_display_task(auto_adjust=True)
+        self.assertIn(("wm", "size", "1280x720"), commands)
+        self.assertIn(("wm", "density", "240"), commands)
+        self.assertIn(("wm", "size", "reset"), commands)
+        self.assertIn(("wm", "density", "reset"), commands)
+        self.assertFalse(self.device.session.backup)
+
+        commands = await self.run_display_task(auto_adjust=False)
+        self.assertNotIn("wm", [args[0] for args in commands])
+
+    async def test_disabled_device_restores_pending_backup_before_launch(self):
+        await self.make_device(address="test-serial")
+        self.device.session.backup = {"size": "1920x1080", "density": "280"}
+        await self.device.commit()
+
+        async def offline_at_subscription(*args, **kwargs):
+            self.adb.side_effect = None
+            return ProcessResult("", "device offline", 1)
+
+        self.adb.side_effect = offline_at_subscription
+        commands = await self.run_display_task()
+        self.assertEqual(
+            commands[:-1],
+            [
+                ("wm", "size", "1920x1080"),
+                ("wm", "size", "1920x1080"),
+                ("wm", "density", "280"),
+            ],
+        )
+        self.assertEqual(commands[-1][0], "monkey")
+        self.assertFalse(self.device.session.backup)
 
     async def test_display_backup_survives_failed_restore_and_retry(self):
         await self.make_device(address="test-serial")

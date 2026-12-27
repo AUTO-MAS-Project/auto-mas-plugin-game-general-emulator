@@ -77,6 +77,9 @@ class Control(EmulatorControl[GeneralGame, GeneralDevice]):
             raise TypeError("通用模拟器期望须为 EmulatorExpect")
         adb = self._adb(device_uid)
         self._resources[device_uid] = (adb, adb.acquire())
+        await self._try_restore_display(adb)
+
+    async def _try_restore_display(self, adb: Adb) -> None:
         try:
             await adb.restore_display()
         except Exception as error:  # noqa: BLE001 - 离线设备开机后才可写入显示设置
@@ -144,7 +147,11 @@ class Control(EmulatorControl[GeneralGame, GeneralDevice]):
             await self._ensure_online(adb)
             sub = self._subs.get(device_uid)
             if sub and isinstance(sub.expect, EmulatorExpect):
-                await adb.apply_display(sub.expect)
+                if adb.device.info.auto_adjust_display:
+                    await adb.apply_display(sub.expect)
+                elif adb.device.session.backup:
+                    # 订阅时设备可能还离线，启动游戏前再尝试恢复上次遗留的原值。
+                    await self._try_restore_display(adb)
             if package:
                 await adb.launch_app(package)
             await self._refresh()
