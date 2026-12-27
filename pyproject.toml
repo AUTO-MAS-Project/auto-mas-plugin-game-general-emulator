@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "auto-mas-general-emulator-adapter"
-version = "2.0.3"
+version = "2.0.4"
 description = "General emulator adapter"
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.12,<3.13"
@@ -15,10 +15,10 @@ keywords = ["auto-mas-plugin", "auto-mas-id:general_emulator_adapter"]
 dependencies = ["auto-mas-core==5.10.0b4"]
 
 [project.urls]
-Changelog = "https://github.com/AUTO-MAS-Project/auto-mas-plugin-game-general-emulator/blob/master/CHANGELOG.md"
+Changelog = "https://github.com/AUTO-MAS-Project/auto-mas-plugin-game-general-emulator/blob/main/CHANGELOG.md"
 Homepage = "https://github.com/AUTO-MAS-Project/auto-mas-plugin-game-general-emulator"
 Repository = "https://github.com/AUTO-MAS-Project/auto-mas-plugin-game-general-emulator"
-Documentation = "https://github.com/AUTO-MAS-Project/auto-mas-plugin-game-general-emulator/blob/master/README.md"
+Documentation = "https://github.com/AUTO-MAS-Project/auto-mas-plugin-game-general-emulator/blob/main/README.md"
 Issues = "https://github.com/AUTO-MAS-Project/auto-mas-plugin-game-general-emulator/issues"
 
 [tool.setuptools.packages.find]
