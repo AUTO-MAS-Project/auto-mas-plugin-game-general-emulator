@@ -49,3 +49,7 @@
 项目名填 `auto-mas-general-emulator-adapter`，仓库所有者填 `AUTO-MAS-Project`，仓库名填 `auto-mas-plugin-game-general-emulator`，工作流文件名填 `publish.yml`，环境名填 `pypi`。
 
 默认分支和 PR 按插件声明匹配主仓的 `sdk/v*` 标签，验证构建和安装。手动运行 `publish.yml` 进行双平台严格验收，不上传。发布时，在默认分支的提交上打与 `pyproject.toml` 版本一致的 `v` 标签并推送；GitHub Actions 通过 Trusted Publishing 上传分发包。
+
+## 更新日志
+
+历次发行见 [CHANGELOG.md](CHANGELOG.md)。普通 PR 的用户可见改动写在 [changelog.d](changelog.d/README.md)。发版 PR 同步目标分支后提升版本、运行 `python scripts/changelog.py collect`，并由维护者打 `release` 标签。标签只校验日志，不触发发版；原有标签发布流程不变。
